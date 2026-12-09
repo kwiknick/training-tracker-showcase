@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coach Eval Dashboard</title>
+<title>Coach eval dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root {
@@ -56,60 +56,83 @@ h2 { font-size: 17px; margin: 0 0 12px; }
 .swatch.hollow { background: transparent !important; border: 2px solid var(--muted); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
-#runs td:nth-child(-n+4) { white-space: nowrap; }
+#runs td.nw { white-space: nowrap; }
 th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .scroll { overflow-x: auto; }
 .bar { height: 8px; border-radius: 4px; background: var(--grid); min-width: 80px; }
 .bar > span { display: block; height: 100%; border-radius: 4px; }
 .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--text-secondary); }
 code { font-size: 13px; }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
-.grid2 > *, .card, .tile { min-width: 0; }
-@media (max-width: 760px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
-ul.method { padding-left: 18px; margin: 0; } ul.method li { margin: 4px 0; color: var(--text-secondary); }
-ul.method code { color: var(--text-primary); }
+.card, .tile { min-width: 0; }
 footer { color: var(--muted); font-size: 13px; }
 .explain p { margin: 0 0 10px; color: var(--text-secondary); max-width: 75ch; }
 .explain h3 { font-size: 14px; margin: 14px 0 4px; }
 .explain ul { margin: 0 0 4px; padding-left: 18px; color: var(--text-secondary); max-width: 75ch; }
 .explain li { margin: 3px 0; }
 .explain b { color: var(--text-primary); font-weight: 600; }
-.method .tag { margin-left: 6px; }
+.explain-cols { display: grid; gap: 4px 32px; }
+@media (min-width: 860px) { .explain-cols { grid-template-columns: 1fr 1fr; } }
+.explain-cols h3 { margin-top: 6px; }
+#checks td { vertical-align: top; }
+#checks tr.group td { padding-top: 18px; border-bottom: 1px solid var(--border); color: var(--text-primary);
+  font-weight: 600; }
+#checks tr.group:first-child td { padding-top: 6px; }
+#checks tr.group .num { color: var(--text-secondary); font-weight: 500; }
+#checks .what { color: var(--text-primary); max-width: 62ch; }
+#checks .id { margin-top: 2px; font-size: 12px; color: var(--muted); }
+#checks .id code { font-size: 12px; }
+#checks .num { width: 4.5em; text-align: right; }
+#checks .barcell { width: 140px; padding-top: 13px; }
+.tag.crit { color: var(--critical); border-color: color-mix(in srgb, var(--critical) 45%, transparent); margin-left: 6px; }
+@media (max-width: 560px) { #checks .barcell { display: none; } }
+.note { margin: 10px 0 0; font-size: 13px; color: var(--muted); max-width: 75ch; }
+::selection { background: color-mix(in srgb, var(--series-1) 35%, transparent); }
 .axis-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Coach Eval Dashboard</h1>
-  <p class="lede">Test results for the AI writing in a personal ultramarathon training coach: a daily
-    training email, a Sunday "Week Ahead" email, and replies to notes on the coach's website.</p>
+  <h1>Coach eval dashboard</h1>
+  <p class="lede">An eval, short for evaluation, is an automated test of what an AI writes. This page shows
+    the eval results for the AI in a personal ultramarathon training coach. It writes a daily training
+    email, a Sunday "Week Ahead" email, and replies to notes left on the coach's website.</p>
 
   <section class="card explain">
     <h2>What this page shows</h2>
-    <p>An AI model writes the coach's emails and replies. The instructions it gets are called prompts.
-      AI output varies from run to run, and a small prompt change can make it worse without anyone
-      noticing. So the prompts get tests, like code.</p>
-    <h3>How a run works</h3>
-    <ul>
-      <li><b>Scenarios.</b> A fixed set of made-up training situations, such as a missed long run, a heavy
-        fatigue week or a race week. Each prompt writes its output for every scenario, three times.</li>
-      <li><b>Code checks</b> pass or fail on facts: no invented names, numbers copied exactly from the
-        training data, the right weekday names. Each one was added after a real bug.</li>
-      <li><b>An AI judge</b> rates what code can't check, like tone and whether advice fits the data, on a
-        1 to 5 rubric scaled to 0 to 1.</li>
-      <li><b>Critical checks</b> cover things that must never break. Any critical failure blocks the change
-        from going live.</li>
-    </ul>
-    <h3>How to read it</h3>
-    <ul>
-      <li><b>Score over time.</b> One line per prompt, where 1.00 means every check passed. A drop means a
-        change made the output worse. Each point is a full run of every prompt that existed then: weekly on
-        Mondays, on demand, and when a change touches code every prompt shares. Lines start when their
-        prompt was added.</li>
-      <li><b>Latest run, per grader.</b> Each check's average score in the newest run.</li>
-      <li><b>Cost per run.</b> What one full run spends on the AI model.</li>
-    </ul>
-    <p>Proposed changes also get a partial run of just the prompts they touch, which gates the change. Only
+    <p>The instructions the AI gets are called prompts. AI output varies from run to run, and a small
+      prompt change can make it worse without anyone noticing. So each prompt gets tests, like code does.</p>
+    <div class="explain-cols">
+      <div>
+        <h3>How a run works</h3>
+        <ul>
+          <li><b>Scenarios.</b> A fixed set of made-up training situations, such as a missed long run, a
+            heavy fatigue week or a race week. Each prompt writes its output for every scenario, three
+            times.</li>
+          <li><b>Checks</b> score each output from 0 to 1. Most are code that tests facts: no invented
+            names, numbers copied exactly from the training data, the right weekday names. Most were added
+            after a real bug.</li>
+          <li><b>AI judge checks</b> cover what code can't, like tone and whether advice fits the data. A
+            second AI model rates the output from 1 to 5, shown here as 0 to 1.</li>
+          <li><b>Critical checks</b> cover things that must never break. Any critical failure blocks the
+            change from going live.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How to read it</h3>
+        <ul>
+          <li><b>The numbers at the top.</b> Overall score averages every prompt in the newest run, where 1.00
+            means every check passed. Critical pass is the share of outputs that passed all their critical
+            checks. Cost per run is what a full run spends on the AI, on average.</li>
+          <li><b>Score over time.</b> One line per prompt. A drop means a change made the output worse.
+            Each point is a full run of every prompt that existed then: weekly on Mondays, on demand, and
+            when a change touches code every prompt shares.</li>
+          <li><b>Checks in the newest run.</b> Each check's average score, grouped by prompt.</li>
+          <li><b>Run history.</b> One row per full run. The commit is a short ID for the version of the
+            code that was tested.</li>
+        </ul>
+      </div>
+    </div>
+    <p>Proposed changes also get a partial run of just the prompts they touch, and a critical failure there blocks the change. Only
       full runs are charted, so a point never mixes in a partial run.</p>
   </section>
 
@@ -122,17 +145,14 @@ footer { color: var(--muted); font-size: 13px; }
     <p class="axis-note" id="axis-note"></p>
   </section>
 
-  <div class="grid2">
-    <section class="card">
-      <h2>Latest run, per grader</h2>
-      <div class="scroll"><table id="graders"><thead><tr><th>Prompt</th><th>Grader</th><th>Score</th><th></th></tr></thead><tbody></tbody></table></div>
-    </section>
-    <section class="card">
-      <h2>How it's scored</h2>
-      <ul class="method" id="method"></ul>
-      <div id="calibration"></div>
-    </section>
-  </div>
+  <section class="card">
+    <h2>Checks in the newest run</h2>
+    <div class="scroll"><table id="checks"><thead><tr><th>What it checks</th><th class="num">Score</th>
+      <th class="barcell"></th></tr></thead><tbody></tbody></table></div>
+    <p class="note">Codes like <code>no_name_leak</code> are the check's name in the code. "Fix" is the commit
+      ID of the bug fix the check was written for.</p>
+    <div id="calibration"></div>
+  </section>
 
   <section class="card">
     <h2>Run history</h2>
@@ -156,6 +176,8 @@ const pct = v => v == null ? "n/a" : `${Math.round(v * 100)}%`;
 const fmt = v => v == null ? "n/a" : v.toFixed(2);
 const codeDate = r => (r.meta.commit_date || r.meta.timestamp).slice(0, 10);
 const isRetro = r => r.meta.label === "retroactive";
+const shortDate = (d, year) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US",
+  { month: "short", day: "numeric", year: year ? "numeric" : undefined, timeZone: "UTC" });
 
 fetch("data.json").then(r => r.json()).then(render).catch(e => {
   document.getElementById("footer").textContent = "Could not load data.json: " + e;
@@ -163,12 +185,13 @@ fetch("data.json").then(r => r.json()).then(render).catch(e => {
 
 function render(data) {
   const runs = data.runs.slice().sort((a, b) => codeDate(a).localeCompare(codeDate(b)));
+  if (!runs.length) { document.getElementById("footer").textContent = "No eval runs yet."; return; }
   PROMPTS = ALL_PROMPTS.filter(p => runs.some(r => r.summary[p]));
   const latest = runs.filter(r => !isRetro(r)).at(-1) || runs.at(-1);
   tiles(runs, latest);
   trend(runs);
-  graderTable(latest);
-  method(data.graders || [], data.calibration);
+  checksTable(latest, data.graders || []);
+  calibrationNote(data.calibration);
   runTable(runs);
   document.getElementById("footer").textContent =
     (runs.some(isRetro) ? `Retroactive runs replay today's eval suite against historical prompt code (labeled, evaluated ${data.generated.slice(0, 10)} or later). ` : "") +
@@ -185,11 +208,14 @@ function tiles(runs, latest) {
     t.append(el("div", label, "label"), el("div", value, "value " + (cls || "")), el("div", sub, "sub"));
     box.append(t);
   };
-  add("Overall score", fmt(s.score), `latest run · ${m.git_sha}`);
-  add("Critical pass", pct(s.critical_pass_rate), s.critical_pass_rate === 1 ? "✓ all critical graders" : "✗ failures present",
+  add("Overall score", fmt(s.score), `newest run, ${shortDate(codeDate(latest), true)}`);
+  add("Critical pass", pct(s.critical_pass_rate), s.critical_pass_rate === 1 ? "no critical failures" : "critical failures present",
       s.critical_pass_rate === 1 ? "ok" : "bad");
-  add("Cost per run", `$${cost.toFixed(2)}`, `${m.model.replace(/^us\.anthropic\./, "")}`);
-  add("Runs tracked", String(runs.length), `${runs.filter(isRetro).length} retroactive · ${live.length} live`);
+  const retro = runs.length - live.length;
+  add("Cost per run", `$${cost.toFixed(2)}`, live.length > 1 ? `average per ${retro ? "live" : "full"} run` : "one run");
+  const first = live.length ? live.map(r => r.meta.timestamp.slice(0, 10)).sort()[0] : null;
+  add("Runs tracked", String(runs.length),
+      retro ? `${retro} retroactive, ${live.length} live` : `full runs since ${shortDate(first, true)}`);
 }
 
 function trend(runs) {
@@ -205,6 +231,9 @@ function trend(runs) {
   }
 
   const labels = runs.map(r => `${codeDate(r)} ${r.meta.git_sha}`);
+  // Read once at render. The chart keeps its layout if the window is resized later.
+  const narrow = window.matchMedia("(max-width: 560px)").matches;
+  const multiYear = codeDate(runs[0]).slice(0, 4) !== codeDate(runs.at(-1)).slice(0, 4);
   // Scores sit near the top, so a 0 to 1 axis flattens every change. Start the axis just below
   // the lowest score instead, and say so on the chart.
   const all = runs.flatMap(r => PROMPTS.map(p => r.summary[p] && r.summary[p].score)).filter(v => v != null);
@@ -224,12 +253,12 @@ function trend(runs) {
     options: {
       maintainAspectRatio: false, animation: false,
       interaction: { mode: "index", intersect: false },
-      layout: { padding: { right: 124 } },
+      layout: { padding: { right: narrow ? 112 : 124 } },
       scales: {
         y: { min: yMin, max: 1, grid: { color: css("--grid") }, border: { display: false },
              ticks: { color: css("--muted"), stepSize: 1 - yMin > 0.4 ? 0.25 : 0.05, callback: v => v.toFixed(2) } },
-        x: { grid: { display: false }, ticks: { color: css("--muted"), maxRotation: 0, autoSkip: true, maxTicksLimit: 8,
-             callback: (v, i) => labels[i].split(" ")[0] } },
+        x: { grid: { display: false }, ticks: { color: css("--muted"), maxRotation: 0, autoSkip: true, maxTicksLimit: narrow ? 4 : 8,
+             callback: (v, i) => shortDate(labels[i].split(" ")[0], multiYear) } },
       },
       plugins: {
         legend: { display: false },
@@ -252,46 +281,55 @@ function trend(runs) {
   });
 }
 
-function graderTable(run) {
-  const tb = document.querySelector("#graders tbody");
+function checksTable(run, graders) {
+  const info = Object.fromEntries(graders.map(g => [g.name, g]));
+  const tb = document.querySelector("#checks tbody");
   PROMPTS.forEach((p, i) => {
-    const g = run.summary[p] && run.summary[p].graders; if (!g) return;
-    Object.entries(g).forEach(([name, score]) => {
-      const tr = el("tr");
+    const sum = run.summary[p]; if (!sum || !sum.graders) return;
+    const head = el("tr", null, "group");
+    const name = el("td", label(p));
+    head.append(name, el("td", fmt(sum.score), "num"), el("td", null, "barcell"));
+    tb.append(head);
+    // Critical checks first, then by name, so the must-pass rows lead each group.
+    const crit = n => (info[n] && info[n].critical) ? 0 : 1;
+    Object.entries(sum.graders).sort(([a], [b]) => crit(a) - crit(b) || a.localeCompare(b)).forEach(([n, score]) => {
+      const g = info[n] || {};
+      const what = el("td");
+      const line = el("div", g.why || n, "what");
+      if (g.critical) line.append(el("span", "critical", "tag crit"));
+      const id = el("div", null, "id"); id.append(el("code", n));
+      if (g.commit) id.append(document.createTextNode(` · fix ${g.commit}`));
+      what.append(line, id);
       const bar = el("div", null, "bar"); const fill = el("span");
       fill.style.width = `${Math.max(score * 100, 2)}%`; fill.style.background = css(`--series-${i + 1}`); bar.append(fill);
-      const td = el("td"); td.append(bar);
-      const nameTd = el("td"); nameTd.append(el("code", name));
-      tr.append(el("td", label(p)), nameTd, el("td", fmt(score)), td);
+      const barTd = el("td", null, "barcell"); barTd.append(bar);
+      const tr = el("tr"); tr.append(what, el("td", fmt(score), "num"), barTd);
       tb.append(tr);
     });
   });
 }
 
-function method(graders, calibration) {
-  const ul = document.getElementById("method");
-  graders.forEach(g => {
-    const li = el("li"); li.append(el("code", g.name), document.createTextNode(` ${g.critical ? "(critical) " : ""}${g.why}`));
-    if (g.prompts) li.append(el("span", g.prompts, "tag"));
-    ul.append(li);
-  });
-  if (calibration) {
-    const p = el("p");
-    p.textContent = `Judge calibration: ${pct(calibration.agreement)} agreement with human labels ` +
-      `(Cohen's kappa ${fmt(calibration.kappa)}) across ${calibration.n} judgments, labeled by ${calibration.labeler}.`;
-    document.getElementById("calibration").append(p);
-  }
+function calibrationNote(calibration) {
+  if (!calibration) return;
+  const p = el("p", null, "note");
+  p.textContent = `AI judge calibration: ${pct(calibration.agreement)} agreement with human labels ` +
+    `(Cohen's kappa ${fmt(calibration.kappa)}) across ${calibration.n} judgments, labeled by ${calibration.labeler}.`;
+  document.getElementById("calibration").append(p);
 }
 
 function runTable(runs) {
+  // The kind column only tells runs apart once a retroactive run exists.
+  const showKind = runs.some(isRetro);
   const head = document.querySelector("#runs thead tr");
-  const before = head.children[4];
+  if (!showKind) head.children[2].remove();
+  const before = head.children[showKind ? 4 : 3];
   PROMPTS.forEach(p => head.insertBefore(el("th", label(p)), before));
   const tb = document.querySelector("#runs tbody");
   runs.slice().reverse().forEach(r => {
     const tr = el("tr"); const kind = el("td"); kind.append(el("span", isRetro(r) ? "retroactive" : "live", "tag"));
     const crit = r.summary.overall.critical_pass_rate;
-    tr.append(el("td", codeDate(r)), el("td", r.meta.git_sha), kind, el("td", r.meta.model.replace(/^us\.anthropic\./, "")),
+    tr.append(el("td", codeDate(r), "nw"), el("td", r.meta.git_sha, "nw"), ...(showKind ? [kind] : []),
+      el("td", r.meta.model.replace(/^us\.anthropic\./, ""), "nw"),
       ...PROMPTS.map(p => el("td", r.summary[p] ? fmt(r.summary[p].score) : "n/a")),
       el("td", `${crit === 1 ? "✓" : "✗"} ${pct(crit)}`, crit === 1 ? "ok" : "bad"),
       el("td", `$${r.meta.cost_usd.toFixed(2)}`));

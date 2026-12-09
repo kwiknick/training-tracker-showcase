@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T13:19:43+00:00",
+ "generated": "2026-12-09T13:35:17+00:00",
  "runs": [
   {
    "meta": {
@@ -1075,134 +1075,164 @@
   {
    "name": "no_name_leak",
    "critical": true,
-   "why": "no invented sign-off naming anyone; a friend's name from a note once leaked into the footer (96315a8)",
-   "prompts": "every written prompt"
+   "why": "Never signs off with or mentions anyone by name. A friend's name from a note once leaked into the footer.",
+   "commit": "96315a8"
   },
   {
    "name": "audit_table_verbatim",
    "critical": true,
-   "why": "pre-rendered 7-day audit embedded byte-for-byte; the model used to hallucinate rows (da6cf6d)",
-   "prompts": "daily briefing"
+   "why": "The last 7 days' table appears exactly as code built it. The AI used to make up rows.",
+   "commit": "da6cf6d"
   },
   {
    "name": "fitness_snapshot_verbatim",
    "critical": true,
-   "why": "fitness numbers embedded unchanged, so the wording stays the same from day to day (0f92f0d)",
-   "prompts": "daily briefing"
+   "why": "The fitness numbers appear exactly as code computed them.",
+   "commit": "0f92f0d"
   },
   {
    "name": "adjustment_note_verbatim",
    "critical": true,
-   "why": "plan-change reason embedded as written, not re-justified by the model (31126b5)",
-   "prompts": "daily briefing"
+   "why": "The reason for a plan change appears as written, not reworded by the AI.",
+   "commit": "31126b5"
   },
   {
    "name": "no_text_outside_html",
    "critical": true,
-   "why": "no preamble or leaked reasoning around the email markup (4f34eed)",
-   "prompts": "daily briefing, Week Ahead"
+   "why": "No stray text or reasoning outside the email itself.",
+   "commit": "4f34eed"
   },
   {
    "name": "no_invented_rest",
    "critical": true,
-   "why": "rest/skip is decided in code; the model may not turn a training day into rest (c132887)",
-   "prompts": "daily briefing"
+   "why": "Never turns a training day into a rest day. Only code decides rest.",
+   "commit": "c132887"
   },
   {
    "name": "day_table_verbatim",
    "critical": true,
-   "why": "the week's day-by-day table, computed in code, embedded unchanged (3b48508)",
-   "prompts": "Week Ahead"
+   "why": "The week's day-by-day table appears exactly as code built it.",
+   "commit": "3b48508"
   },
   {
    "name": "totals_table_verbatim",
    "critical": true,
-   "why": "the week's mileage totals, computed in code, embedded unchanged (3b48508)",
-   "prompts": "Week Ahead"
+   "why": "The week's mileage totals appear exactly as code computed them.",
+   "commit": "3b48508"
   },
   {
    "name": "no_invented_mileage",
    "critical": true,
-   "why": "every mileage in the prose matches a planned or projected number (3b48508)",
-   "prompts": "Week Ahead"
+   "why": "Every mileage in the text matches a planned or projected number.",
+   "commit": "3b48508"
   },
   {
    "name": "expected_edits",
    "critical": true,
-   "why": "a note like 'I'm away Saturday' turns into exactly the right plan edits (abe8e92)",
-   "prompts": "Tell the coach"
+   "why": "A note like \"I'm away Saturday\" becomes exactly the right plan changes.",
+   "commit": "abe8e92"
   },
   {
    "name": "expected_symptom",
    "critical": true,
-   "why": "a note about pain or illness is classified correctly, since it can cut the day's run",
-   "prompts": "symptom check"
+   "why": "A note about pain or illness is sorted correctly, since it can shorten the day's run.",
+   "commit": null
   },
   {
    "name": "committed_distance",
    "critical": false,
-   "why": "commits to one distance inside the plan range instead of hedging (b7b45e4)",
-   "prompts": "daily briefing"
+   "why": "Names one distance within the plan's range instead of hedging.",
+   "commit": "b7b45e4"
   },
   {
    "name": "no_acronyms",
    "critical": false,
-   "why": "plain language: 'fitness' not 'CTL', outside the verbatim blocks",
-   "prompts": "every written prompt"
+   "why": "Uses plain words, like \"fitness\" instead of \"CTL\", outside the tables copied from code.",
+   "commit": null
   },
   {
    "name": "day_names_correct",
    "critical": false,
-   "why": "weekday names match their dates (59d6285, 16d760a)",
-   "prompts": "daily briefing, Week Ahead"
+   "why": "Weekday names match their dates.",
+   "commit": "59d6285, 16d760a"
   },
   {
    "name": "required_sections",
    "critical": false,
-   "why": "all four email sections present",
-   "prompts": "daily briefing"
+   "why": "All four sections of the daily email are present.",
+   "commit": null
   },
   {
    "name": "week_ahead_sections",
    "critical": false,
-   "why": "all Week Ahead sections present",
-   "prompts": "Week Ahead"
+   "why": "All sections of the Week Ahead email are present.",
+   "commit": null
   },
   {
    "name": "past_week_wording",
    "critical": false,
-   "why": "the week ending Sunday is called 'this past week' (85d1fc5)",
-   "prompts": "Week Ahead"
+   "why": "Calls the week that ended Sunday \"this past week\".",
+   "commit": "85d1fc5"
   },
   {
    "name": "hike_alternative",
    "critical": false,
-   "why": "hike days name one fallback run distance (b4f84aa)",
-   "prompts": "daily briefing"
+   "why": "Hike days name one fallback run distance.",
+   "commit": "b4f84aa"
   },
   {
    "name": "nothing_rejected",
    "critical": false,
-   "why": "every edit the coach proposes passes the plan rules",
-   "prompts": "Tell the coach"
+   "why": "Every plan change the coach proposes follows the plan's rules.",
+   "commit": null
   },
   {
-   "name": "max_25_words, one_sentence",
+   "name": "max_25_words",
    "critical": false,
-   "why": "the daily observation is one sentence of 25 words or fewer",
-   "prompts": "daily observation"
+   "why": "25 words or fewer.",
+   "commit": null
+  },
+  {
+   "name": "one_sentence",
+   "critical": false,
+   "why": "Exactly one sentence.",
+   "commit": null
   },
   {
    "name": "three_to_five_sentences",
    "critical": false,
-   "why": "the weekly snapshot is 3 to 5 sentences",
-   "prompts": "weekly snapshot"
+   "why": "3 to 5 sentences.",
+   "commit": null
   },
   {
-   "name": "judge:*",
+   "name": "judge:tone_follows_directive",
    "critical": false,
-   "why": "Sonnet judge, 1-5 rubric scaled to 0-1: tone follows the computed directive, training cost explained, fueling specificity, nothing fabricated, actionable weekly recommendation",
-   "prompts": "daily briefing, Week Ahead, observation, snapshot"
+   "why": "AI judge: the tone matches what code decided the day calls for, with no invented alarm and no softened warning.",
+   "commit": null
+  },
+  {
+   "name": "judge:training_cost_explained",
+   "critical": false,
+   "why": "AI judge: a missed workout comes with what fitness it cost, not only that it was missed.",
+   "commit": null
+  },
+  {
+   "name": "judge:fueling_specific",
+   "critical": false,
+   "why": "AI judge: fueling advice gives amounts or timing for today's workout.",
+   "commit": null
+  },
+  {
+   "name": "judge:grounded_in_data",
+   "critical": false,
+   "why": "AI judge: every number, date and event comes from the training data.",
+   "commit": null
+  },
+  {
+   "name": "judge:specific_recommendation",
+   "critical": false,
+   "why": "AI judge: one concrete recommendation for the coming week.",
+   "commit": null
   }
  ],
  "calibration": null
