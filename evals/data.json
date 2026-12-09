@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09T13:14:02+00:00",
+ "generated": "2026-12-09T13:19:43+00:00",
  "runs": [
   {
    "meta": {
@@ -1075,62 +1075,134 @@
   {
    "name": "no_name_leak",
    "critical": true,
-   "why": "no invented sign-off naming anyone; a friend's name from a note once leaked into the footer (96315a8)"
+   "why": "no invented sign-off naming anyone; a friend's name from a note once leaked into the footer (96315a8)",
+   "prompts": "every written prompt"
   },
   {
    "name": "audit_table_verbatim",
    "critical": true,
-   "why": "pre-rendered 7-day audit embedded byte-for-byte; the model used to hallucinate rows (da6cf6d)"
+   "why": "pre-rendered 7-day audit embedded byte-for-byte; the model used to hallucinate rows (da6cf6d)",
+   "prompts": "daily briefing"
   },
   {
    "name": "fitness_snapshot_verbatim",
    "critical": true,
-   "why": "fitness numbers embedded unchanged, killing day-to-day tone whiplash (0f92f0d)"
+   "why": "fitness numbers embedded unchanged, so the wording stays the same from day to day (0f92f0d)",
+   "prompts": "daily briefing"
   },
   {
    "name": "adjustment_note_verbatim",
    "critical": true,
-   "why": "plan-change reason embedded as written, not re-justified by the model (31126b5)"
+   "why": "plan-change reason embedded as written, not re-justified by the model (31126b5)",
+   "prompts": "daily briefing"
   },
   {
    "name": "no_text_outside_html",
    "critical": true,
-   "why": "no preamble or leaked reasoning around the email markup (4f34eed)"
+   "why": "no preamble or leaked reasoning around the email markup (4f34eed)",
+   "prompts": "daily briefing, Week Ahead"
   },
   {
    "name": "no_invented_rest",
    "critical": true,
-   "why": "rest/skip is decided in code; the model may not turn a training day into rest (c132887)"
+   "why": "rest/skip is decided in code; the model may not turn a training day into rest (c132887)",
+   "prompts": "daily briefing"
+  },
+  {
+   "name": "day_table_verbatim",
+   "critical": true,
+   "why": "the week's day-by-day table, computed in code, embedded unchanged (3b48508)",
+   "prompts": "Week Ahead"
+  },
+  {
+   "name": "totals_table_verbatim",
+   "critical": true,
+   "why": "the week's mileage totals, computed in code, embedded unchanged (3b48508)",
+   "prompts": "Week Ahead"
+  },
+  {
+   "name": "no_invented_mileage",
+   "critical": true,
+   "why": "every mileage in the prose matches a planned or projected number (3b48508)",
+   "prompts": "Week Ahead"
+  },
+  {
+   "name": "expected_edits",
+   "critical": true,
+   "why": "a note like 'I'm away Saturday' turns into exactly the right plan edits (abe8e92)",
+   "prompts": "Tell the coach"
+  },
+  {
+   "name": "expected_symptom",
+   "critical": true,
+   "why": "a note about pain or illness is classified correctly, since it can cut the day's run",
+   "prompts": "symptom check"
   },
   {
    "name": "committed_distance",
    "critical": false,
-   "why": "commits to one distance inside the plan range instead of hedging (b7b45e4)"
+   "why": "commits to one distance inside the plan range instead of hedging (b7b45e4)",
+   "prompts": "daily briefing"
   },
   {
    "name": "no_acronyms",
    "critical": false,
-   "why": "plain language: 'fitness' not 'CTL', outside the verbatim blocks"
+   "why": "plain language: 'fitness' not 'CTL', outside the verbatim blocks",
+   "prompts": "every written prompt"
   },
   {
    "name": "day_names_correct",
    "critical": false,
-   "why": "weekday names match their dates (59d6285, 16d760a)"
+   "why": "weekday names match their dates (59d6285, 16d760a)",
+   "prompts": "daily briefing, Week Ahead"
   },
   {
    "name": "required_sections",
    "critical": false,
-   "why": "all four email sections present"
+   "why": "all four email sections present",
+   "prompts": "daily briefing"
+  },
+  {
+   "name": "week_ahead_sections",
+   "critical": false,
+   "why": "all Week Ahead sections present",
+   "prompts": "Week Ahead"
+  },
+  {
+   "name": "past_week_wording",
+   "critical": false,
+   "why": "the week ending Sunday is called 'this past week' (85d1fc5)",
+   "prompts": "Week Ahead"
   },
   {
    "name": "hike_alternative",
    "critical": false,
-   "why": "hike days name one fallback run distance (b4f84aa)"
+   "why": "hike days name one fallback run distance (b4f84aa)",
+   "prompts": "daily briefing"
+  },
+  {
+   "name": "nothing_rejected",
+   "critical": false,
+   "why": "every edit the coach proposes passes the plan rules",
+   "prompts": "Tell the coach"
+  },
+  {
+   "name": "max_25_words, one_sentence",
+   "critical": false,
+   "why": "the daily observation is one sentence of 25 words or fewer",
+   "prompts": "daily observation"
+  },
+  {
+   "name": "three_to_five_sentences",
+   "critical": false,
+   "why": "the weekly snapshot is 3 to 5 sentences",
+   "prompts": "weekly snapshot"
   },
   {
    "name": "judge:*",
    "critical": false,
-   "why": "Sonnet judge, 1-5 rubric: tone follows the computed directive, training cost explained, fueling specificity, nothing fabricated, actionable weekly recommendation"
+   "why": "Sonnet judge, 1-5 rubric scaled to 0-1: tone follows the computed directive, training cost explained, fueling specificity, nothing fabricated, actionable weekly recommendation",
+   "prompts": "daily briefing, Week Ahead, observation, snapshot"
   }
  ],
  "calibration": null

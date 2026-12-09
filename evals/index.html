@@ -12,6 +12,7 @@
   --text-primary: #0b0b0b; --text-secondary: #52514e; --muted: #898781;
   --grid: #e1e0d9; --border: rgba(11,11,11,0.10);
   --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+  --series-4: #7c5cd6; --series-5: #c2418f; --series-6: #a8860b;
   --good: #006300; --critical: #d03b3b;
 }
 @media (prefers-color-scheme: dark) {
@@ -21,6 +22,7 @@
     --text-primary: #f0efec; --text-secondary: #c3c2b7; --muted: #898781;
     --grid: #2c2c2a; --border: rgba(255,255,255,0.10);
     --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+    --series-4: #9a7ee8; --series-5: #d65ca3; --series-6: #d4a72c;
     --good: #0ca30c; --critical: #d03b3b;
   }
 }
@@ -30,6 +32,7 @@
   --text-primary: #f0efec; --text-secondary: #c3c2b7; --muted: #898781;
   --grid: #2c2c2a; --border: rgba(255,255,255,0.10);
   --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70;
+  --series-4: #9a7ee8; --series-5: #d65ca3; --series-6: #d4a72c;
   --good: #0ca30c; --critical: #d03b3b;
 }
 * { box-sizing: border-box; }
@@ -53,6 +56,7 @@ h2 { font-size: 17px; margin: 0 0 12px; }
 .swatch.hollow { background: transparent !important; border: 2px solid var(--muted); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); }
+#runs td:nth-child(-n+4) { white-space: nowrap; }
 th { color: var(--text-secondary); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
 .scroll { overflow-x: auto; }
 .bar { height: 8px; border-radius: 4px; background: var(--grid); min-width: 80px; }
@@ -65,14 +69,49 @@ code { font-size: 13px; }
 ul.method { padding-left: 18px; margin: 0; } ul.method li { margin: 4px 0; color: var(--text-secondary); }
 ul.method code { color: var(--text-primary); }
 footer { color: var(--muted); font-size: 13px; }
+.explain p { margin: 0 0 10px; color: var(--text-secondary); max-width: 75ch; }
+.explain h3 { font-size: 14px; margin: 14px 0 4px; }
+.explain ul { margin: 0 0 4px; padding-left: 18px; color: var(--text-secondary); max-width: 75ch; }
+.explain li { margin: 3px 0; }
+.explain b { color: var(--text-primary); font-weight: 600; }
+.method .tag { margin-left: 6px; }
+.axis-note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
 <main>
   <h1>Coach Eval Dashboard</h1>
-  <p class="lede">Continuous evaluation of the LLM prompts behind a daily ultra-training coaching email.
-    Every prompt change runs through frozen scenarios in CI: deterministic graders (each one born from a
-    real production bug) plus a rubric-based LLM judge. Critical graders block deploy.</p>
+  <p class="lede">Test results for the AI writing in a personal ultramarathon training coach: a daily
+    training email, a Sunday "Week Ahead" email, and replies to notes on the coach's website.</p>
+
+  <section class="card explain">
+    <h2>What this page shows</h2>
+    <p>An AI model writes the coach's emails and replies. The instructions it gets are called prompts.
+      AI output varies from run to run, and a small prompt change can make it worse without anyone
+      noticing. So the prompts get tests, like code.</p>
+    <h3>How a run works</h3>
+    <ul>
+      <li><b>Scenarios.</b> A fixed set of made-up training situations, such as a missed long run, a heavy
+        fatigue week or a race week. Each prompt writes its output for every scenario, three times.</li>
+      <li><b>Code checks</b> pass or fail on facts: no invented names, numbers copied exactly from the
+        training data, the right weekday names. Each one was added after a real bug.</li>
+      <li><b>An AI judge</b> rates what code can't check, like tone and whether advice fits the data, on a
+        1 to 5 rubric scaled to 0 to 1.</li>
+      <li><b>Critical checks</b> cover things that must never break. Any critical failure blocks the change
+        from going live.</li>
+    </ul>
+    <h3>How to read it</h3>
+    <ul>
+      <li><b>Score over time.</b> One line per prompt, where 1.00 means every check passed. A drop means a
+        change made the output worse. Each point is a full run of every prompt that existed then: weekly on
+        Mondays, on demand, and when a change touches code every prompt shares. Lines start when their
+        prompt was added.</li>
+      <li><b>Latest run, per grader.</b> Each check's average score in the newest run.</li>
+      <li><b>Cost per run.</b> What one full run spends on the AI model.</li>
+    </ul>
+    <p>Proposed changes also get a partial run of just the prompts they touch, which gates the change. Only
+      full runs are charted, so a point never mixes in a partial run.</p>
+  </section>
 
   <div class="tiles" id="tiles"></div>
 
@@ -80,6 +119,7 @@ footer { color: var(--muted); font-size: 13px; }
     <h2>Score over time</h2>
     <div class="legend" id="legend"></div>
     <div class="chart-wrap"><canvas id="trend" aria-label="Eval score over time per prompt" role="img"></canvas></div>
+    <p class="axis-note" id="axis-note"></p>
   </section>
 
   <div class="grid2">
@@ -97,14 +137,19 @@ footer { color: var(--muted); font-size: 13px; }
   <section class="card">
     <h2>Run history</h2>
     <div class="scroll"><table id="runs"><thead><tr>
-      <th>Code date</th><th>Commit</th><th>Kind</th><th>Model</th><th>Briefing</th><th>Observation</th><th>Snapshot</th><th>Critical pass</th><th>Cost</th>
+      <th>Code date</th><th>Commit</th><th>Kind</th><th>Model</th><th>Critical pass</th><th>Cost</th>
     </tr></thead><tbody></tbody></table></div>
   </section>
 
   <footer id="footer"></footer>
 </main>
 <script>
-const PROMPTS = ["briefing", "observation", "snapshot"];
+// Every prompt the evals cover, in chart order. A prompt with no score in any run is left out.
+const ALL_PROMPTS = ["briefing", "week_ahead", "tell_coach", "symptom", "observation", "snapshot"];
+const LABELS = { briefing: "Daily briefing", week_ahead: "Week Ahead", tell_coach: "Tell the coach",
+  symptom: "Symptom check", observation: "Daily observation", snapshot: "Weekly snapshot" };
+let PROMPTS = ALL_PROMPTS;
+const label = p => LABELS[p] || p;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 const pct = v => v == null ? "n/a" : `${Math.round(v * 100)}%`;
@@ -118,6 +163,7 @@ fetch("data.json").then(r => r.json()).then(render).catch(e => {
 
 function render(data) {
   const runs = data.runs.slice().sort((a, b) => codeDate(a).localeCompare(codeDate(b)));
+  PROMPTS = ALL_PROMPTS.filter(p => runs.some(r => r.summary[p]));
   const latest = runs.filter(r => !isRetro(r)).at(-1) || runs.at(-1);
   tiles(runs, latest);
   trend(runs);
@@ -125,7 +171,7 @@ function render(data) {
   method(data.graders || [], data.calibration);
   runTable(runs);
   document.getElementById("footer").textContent =
-    `Retroactive runs replay today's eval suite against historical prompt code (labeled, evaluated ${data.generated.slice(0, 10)} or later). ` +
+    (runs.some(isRetro) ? `Retroactive runs replay today's eval suite against historical prompt code (labeled, evaluated ${data.generated.slice(0, 10)} or later). ` : "") +
     `Generated ${data.generated}.`;
 }
 
@@ -151,14 +197,22 @@ function trend(runs) {
   const legend = document.getElementById("legend");
   PROMPTS.forEach((p, i) => {
     const s = el("span"); const sw = el("span", null, "swatch"); sw.style.background = colors[i];
-    s.append(sw, document.createTextNode(p)); legend.append(s);
+    s.append(sw, document.createTextNode(label(p))); legend.append(s);
   });
-  const h = el("span"); const hw = el("span", null, "swatch hollow"); h.append(hw, document.createTextNode("hollow = retroactive"));
-  legend.append(h);
+  if (runs.some(isRetro)) {
+    const h = el("span"); const hw = el("span", null, "swatch hollow"); h.append(hw, document.createTextNode("hollow = retroactive"));
+    legend.append(h);
+  }
 
   const labels = runs.map(r => `${codeDate(r)} ${r.meta.git_sha}`);
+  // Scores sit near the top, so a 0 to 1 axis flattens every change. Start the axis just below
+  // the lowest score instead, and say so on the chart.
+  const all = runs.flatMap(r => PROMPTS.map(p => r.summary[p] && r.summary[p].score)).filter(v => v != null);
+  const yMin = all.length ? Math.max(0, Math.floor((Math.min(...all) - 0.05) * 20) / 20) : 0;
+  document.getElementById("axis-note").textContent =
+    yMin > 0 ? `The axis starts at ${yMin.toFixed(2)}, not 0, so small changes show.` : "";
   const datasets = PROMPTS.map((p, i) => ({
-    label: p,
+    label: label(p),
     data: runs.map(r => r.summary[p] ? r.summary[p].score : null),
     borderColor: colors[i], backgroundColor: runs.map(r => isRetro(r) ? css("--surface-1") : colors[i]),
     pointBorderColor: colors[i], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderWidth: 2,
@@ -170,10 +224,10 @@ function trend(runs) {
     options: {
       maintainAspectRatio: false, animation: false,
       interaction: { mode: "index", intersect: false },
-      layout: { padding: { right: 84 } },
+      layout: { padding: { right: 124 } },
       scales: {
-        y: { min: 0, max: 1, grid: { color: css("--grid") }, border: { display: false },
-             ticks: { color: css("--muted"), stepSize: 0.25, callback: v => v.toFixed(2) } },
+        y: { min: yMin, max: 1, grid: { color: css("--grid") }, border: { display: false },
+             ticks: { color: css("--muted"), stepSize: 1 - yMin > 0.4 ? 0.25 : 0.05, callback: v => v.toFixed(2) } },
         x: { grid: { display: false }, ticks: { color: css("--muted"), maxRotation: 0, autoSkip: true, maxTicksLimit: 8,
              callback: (v, i) => labels[i].split(" ")[0] } },
       },
@@ -208,7 +262,7 @@ function graderTable(run) {
       fill.style.width = `${Math.max(score * 100, 2)}%`; fill.style.background = css(`--series-${i + 1}`); bar.append(fill);
       const td = el("td"); td.append(bar);
       const nameTd = el("td"); nameTd.append(el("code", name));
-      tr.append(el("td", p), nameTd, el("td", fmt(score)), td);
+      tr.append(el("td", label(p)), nameTd, el("td", fmt(score)), td);
       tb.append(tr);
     });
   });
@@ -218,6 +272,7 @@ function method(graders, calibration) {
   const ul = document.getElementById("method");
   graders.forEach(g => {
     const li = el("li"); li.append(el("code", g.name), document.createTextNode(` ${g.critical ? "(critical) " : ""}${g.why}`));
+    if (g.prompts) li.append(el("span", g.prompts, "tag"));
     ul.append(li);
   });
   if (calibration) {
@@ -229,6 +284,9 @@ function method(graders, calibration) {
 }
 
 function runTable(runs) {
+  const head = document.querySelector("#runs thead tr");
+  const before = head.children[4];
+  PROMPTS.forEach(p => head.insertBefore(el("th", label(p)), before));
   const tb = document.querySelector("#runs tbody");
   runs.slice().reverse().forEach(r => {
     const tr = el("tr"); const kind = el("td"); kind.append(el("span", isRetro(r) ? "retroactive" : "live", "tag"));
