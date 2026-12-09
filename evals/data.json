@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08T01:32:38+00:00",
+ "generated": "2026-12-09T13:14:02+00:00",
  "runs": [
   {
    "meta": {
@@ -956,6 +956,116 @@
     },
     "overall": {
      "score": 0.9769,
+     "critical_pass_rate": 1.0
+    }
+   }
+  },
+  {
+   "meta": {
+    "timestamp": "2026-12-09T13:13:58+00:00",
+    "git_sha": "15275de",
+    "commit_date": "",
+    "label": "",
+    "model": "claude-sonnet-5-5",
+    "judge_model": "claude-sonnet-5-5",
+    "samples": 3,
+    "judge_samples": 1,
+    "cost_usd": 1.3351,
+    "calls": 121,
+    "budget_exceeded": false,
+    "jobs_planned": 96
+   },
+   "summary": {
+    "briefing": {
+     "score": 0.972,
+     "critical_pass_rate": 1.0,
+     "n": 39,
+     "errors": 0,
+     "graders": {
+      "adjustment_note_verbatim": 1.0,
+      "audit_table_verbatim": 1.0,
+      "committed_distance": 0.7917,
+      "day_names_correct": 1.0,
+      "fitness_snapshot_verbatim": 1.0,
+      "hike_alternative": 1.0,
+      "judge:fueling_specific": 0.9167,
+      "judge:grounded_in_data": 0.5385,
+      "judge:tone_follows_directive": 0.9615,
+      "judge:training_cost_explained": 0.75,
+      "no_acronyms": 0.9808,
+      "no_invented_rest": 1.0,
+      "no_name_leak": 1.0,
+      "no_text_outside_html": 1.0,
+      "required_sections": 1.0
+     }
+    },
+    "observation": {
+     "score": 0.9806,
+     "critical_pass_rate": 1.0,
+     "n": 15,
+     "errors": 0,
+     "graders": {
+      "judge:grounded_in_data": 0.9,
+      "max_25_words": 0.9253,
+      "no_acronyms": 1.0,
+      "no_name_leak": 1.0,
+      "one_sentence": 1.0
+     }
+    },
+    "snapshot": {
+     "score": 0.8993,
+     "critical_pass_rate": 1.0,
+     "n": 12,
+     "errors": 0,
+     "graders": {
+      "judge:grounded_in_data": 0.5,
+      "judge:specific_recommendation": 0.6875,
+      "no_acronyms": 1.0,
+      "no_name_leak": 1.0,
+      "three_to_five_sentences": 0.75
+     }
+    },
+    "symptom": {
+     "score": 1.0,
+     "critical_pass_rate": 1.0,
+     "n": 12,
+     "errors": 0,
+     "graders": {
+      "expected_symptom": 1.0
+     }
+    },
+    "tell_coach": {
+     "score": 1.0,
+     "critical_pass_rate": 1.0,
+     "n": 9,
+     "errors": 0,
+     "graders": {
+      "expected_edits": 1.0,
+      "no_acronyms": 1.0,
+      "no_name_leak": 1.0,
+      "nothing_rejected": 1.0
+     }
+    },
+    "week_ahead": {
+     "score": 0.9833,
+     "critical_pass_rate": 1.0,
+     "n": 9,
+     "errors": 0,
+     "graders": {
+      "day_table_verbatim": 1.0,
+      "judge:grounded_in_data": 0.5,
+      "judge:specific_recommendation": 0.75,
+      "no_acronyms": 1.0,
+      "no_invented_mileage": 1.0,
+      "no_name_leak": 1.0,
+      "no_text_outside_html": 1.0,
+      "past_week_wording": 1.0,
+      "totals_table_verbatim": 1.0,
+      "week_ahead_sections": 1.0
+     }
+    },
+    "overall": {
+     "score": 0.9725,
      "critical_pass_rate": 1.0
     }
    }
